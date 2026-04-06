@@ -42,27 +42,6 @@ fun WeatherDashboardScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Simple Top Bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "10:30", // Static for mockup
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Rounded.Wifi, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
-                    Icon(imageVector = Icons.Rounded.SignalCellularAlt, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
-                    Icon(imageVector = Icons.Rounded.BatteryFull, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onBackground)
-                }
-            }
-
             when (val state = uiState) {
                 is WeatherUiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -240,31 +219,33 @@ fun DashboardContent(data: EnvironmentalData) {
 
         // Vertical Rainfall and 3 Small Cards
         Row(
-            modifier = Modifier.fillMaxWidth().height(272.dp),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Left Column
             Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1.3f).fillMaxHeight(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 SmallDataCard(
                     title = "Pressure",
                     value = "${data.pressure.roundToInt()} hPa",
                     icon = Icons.Rounded.Speed,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 )
+                Spacer(modifier = Modifier.height(16.dp))
                 SmallDataCard(
                     title = "Indoor Temp",
                     value = "${data.indoorTemperature.roundToInt()}°C",
                     icon = Icons.Rounded.Home,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 )
+                Spacer(modifier = Modifier.height(16.dp))
                 SmallDataCard(
                     title = "Solar Rad",
                     value = "${data.solarRadiation.roundToInt()} W/m²",
                     icon = Icons.Rounded.WbSunny,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().weight(1f)
                 )
             }
 
@@ -277,38 +258,41 @@ fun DashboardContent(data: EnvironmentalData) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(20.dp),
+                        .padding(vertical = 24.dp, horizontal = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.WaterDrop,
-                            contentDescription = "Rainfall History",
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.WaterDrop,
+                                contentDescription = "Rainfall History",
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "Rainfall",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "Rainfall",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
                     
-                    Spacer(modifier = Modifier.height(24.dp))
-                    
-                    ConsolidatedDataItem("Weekly", "${data.weeklyRainfall.roundToInt()} mm")
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ConsolidatedDataItem("Monthly", "${data.monthlyRainfall.roundToInt()} mm")
-                    Spacer(modifier = Modifier.height(16.dp))
-                    ConsolidatedDataItem("Yearly", "${data.yearlyRainfall.roundToInt()} mm")
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        ConsolidatedDataItem("Weekly", "${data.weeklyRainfall.roundToInt()} mm")
+                        ConsolidatedDataItem("Monthly", "${data.monthlyRainfall.roundToInt()} mm")
+                        ConsolidatedDataItem("Yearly", "${data.yearlyRainfall.roundToInt()} mm")
+                    }
                 }
             }
         }
@@ -389,12 +373,14 @@ fun SmallDataCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.height(80.dp),
+        modifier = modifier.defaultMinSize(minHeight = 80.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
