@@ -26,6 +26,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Inject API URL into local.properties
+        env:
+          API_URL: ${{ secrets.API_URL_SECRET }}
+        run: echo "BACKEND_URL=$API_URL" >> local.properties
+
       - name: Build with Gradle
         run: ./gradlew :app:assembleRelease
 
