@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package weatherapi.v1;
+
+option go_package = "github.com/jonwie/localweather/proto/v1";
+
+service LocalweatherService {
+  rpc CurrentWeather(Empty) returns (WeatherData);
+}
+
+message WeatherData {
+  //string PASSKEY = 1;
+  //double Vpd = 2;
+  double baromabsin = 3;
+  double humidity = 4;
+  double solarradiation = 5;
+  string dateutc = 6;
+  double hourlyrainin = 7;
+  //double Runtime = 8;
+  //double Heap = 9;
+  double rainratein = 10;
+  //double Interval = 11;
+  double windspeedmph = 12;
+  double windgustmph = 13;
+  double maxdailygust = 14;
+  double uv = 15;
+  double weeklyrainin = 16;
+  double baromrelin = 17;
+  double tempf = 18;
+  double monthlyrainin = 19;
+  double totalrainin = 20;
+  //string Model = 21;
+  //string Stationtype = 22;
+  double humidityin = 23;
+  double winddir = 24;
+  double eventrainin = 25;
+  double dailyrainin = 26;
+  double yearlyrainin = 27;
+  double tempinf = 28;
+  //double Wh65batt = 29;
+  //string Freq = 30;
+}
+
+message Empty {}

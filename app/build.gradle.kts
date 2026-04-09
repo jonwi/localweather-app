@@ -1,7 +1,10 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
+  alias(libs.plugins.wire)
 }
 
 android {
@@ -12,6 +15,14 @@ android {
     }
   }
 
+  val localProperties = Properties()
+  val localPropertiesFile = rootProject.file("local.properties")
+  if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+  }
+
+  val backendUrl = localProperties.getProperty("BACKEND_URL") ?: "http://localhost:8080"
+
   defaultConfig {
     applicationId = "team.wiener.localweather"
     minSdk = 30
@@ -20,6 +31,8 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
   }
 
   buildTypes {
@@ -34,10 +47,25 @@ android {
   }
   buildFeatures {
     compose = true
+    buildConfig = true
+  }
+
+
+
+}
+
+wire {
+  kotlin {
+    rpcRole = "client"
+
+    rpcCallStyle = "suspending"
   }
 }
 
+
 dependencies {
+  implementation(libs.wire.runtime)
+  implementation(libs.wire.grpc.client)
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
