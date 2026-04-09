@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import team.wiener.localweather.LocalWeatherApplication
+import team.wiener.localweather.R
 import team.wiener.localweather.domain.model.EnvironmentalData
 import team.wiener.localweather.domain.repository.EnvironmentalDataRepository
-import team.wiener.localweather.data.repository.StubEnvironmentalDataRepository
 
 sealed class WeatherUiState {
     object Loading : WeatherUiState()
@@ -24,7 +24,8 @@ sealed class WeatherUiState {
 }
 
 class WeatherDashboardViewModel(
-    private val repository: EnvironmentalDataRepository
+    private val repository: EnvironmentalDataRepository,
+    private val application: LocalWeatherApplication
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
@@ -40,7 +41,7 @@ class WeatherDashboardViewModel(
                 _uiState.value = WeatherUiState.Success(data)
             }
             .catch { e ->
-                _uiState.value = WeatherUiState.Error(e.message ?: "Unknown error occurred")
+                _uiState.value = WeatherUiState.Error(e.message ?: application.getString(R.string.unknown_error))
             }
             .launchIn(viewModelScope)
     }
@@ -49,7 +50,7 @@ class WeatherDashboardViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as LocalWeatherApplication)
-                WeatherDashboardViewModel(application.weatherRepository)
+                WeatherDashboardViewModel(application.weatherRepository, application)
             }
         }
     }

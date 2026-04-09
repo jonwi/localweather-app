@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import team.wiener.localweather.R
 import team.wiener.localweather.domain.model.EnvironmentalData
 import team.wiener.localweather.domain.model.WeatherCondition
 import team.wiener.localweather.presentation.viewmodel.WeatherDashboardViewModel
@@ -55,7 +57,10 @@ fun WeatherDashboardScreen(
 
         is WeatherUiState.Error -> {
           Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = "Error: ${state.message}", color = MaterialTheme.colorScheme.error)
+            Text(
+              text = stringResource(id = R.string.error_message, state.message),
+              color = MaterialTheme.colorScheme.error
+            )
           }
         }
       }
@@ -109,13 +114,13 @@ fun DashboardContent(data: EnvironmentalData) {
           ) {
             Icon(
               imageVector = Icons.Rounded.WbSunny,
-              contentDescription = "UV Index",
+              contentDescription = stringResource(id = R.string.uv_index),
               tint = MaterialTheme.colorScheme.onSecondaryContainer
             )
           }
           Spacer(modifier = Modifier.height(12.dp))
           Text(
-            text = "UV Index",
+            text = stringResource(id = R.string.uv_index),
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
           )
@@ -127,11 +132,11 @@ fun DashboardContent(data: EnvironmentalData) {
           )
 
           val uvRisk = when {
-            data.uvIndex < 3 -> "Low"
-            data.uvIndex < 6 -> "Moderate"
-            data.uvIndex < 8 -> "High"
-            data.uvIndex < 11 -> "Very High"
-            else -> "Extreme"
+            data.uvIndex < 3 -> stringResource(id = R.string.uv_low)
+            data.uvIndex < 6 -> stringResource(id = R.string.uv_moderate)
+            data.uvIndex < 8 -> stringResource(id = R.string.uv_high)
+            data.uvIndex < 11 -> stringResource(id = R.string.uv_very_high)
+            else -> stringResource(id = R.string.uv_extreme)
           }
           Text(
             text = uvRisk,
@@ -171,13 +176,17 @@ fun DashboardContent(data: EnvironmentalData) {
             ) {
               Icon(
                 imageVector = Icons.Rounded.WaterDrop,
-                contentDescription = "Humidity",
+                contentDescription = stringResource(id = R.string.humidity),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer
               )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-              Text("Humidity", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+              Text(
+                text = stringResource(id = R.string.humidity),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+              )
               Text("${data.humidity.roundToInt()}%", fontSize = 20.sp, fontWeight = FontWeight.Medium)
             }
           }
@@ -206,13 +215,17 @@ fun DashboardContent(data: EnvironmentalData) {
             ) {
               Icon(
                 imageVector = Icons.Rounded.Umbrella,
-                contentDescription = "Daily Rainfall",
+                contentDescription = stringResource(id = R.string.daily_rainfall),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer
               )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-              Text("Daily Rainfall", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+              Text(
+                text = stringResource(id = R.string.daily_rainfall),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+              )
               Text("${data.dailyRainfall.roundToInt()}mm", fontSize = 20.sp, fontWeight = FontWeight.Medium)
             }
           }
@@ -242,7 +255,7 @@ fun DashboardContent(data: EnvironmentalData) {
         verticalArrangement = Arrangement.SpaceBetween
       ) {
         SmallDataCard(
-          title = "Pressure",
+          title = stringResource(id = R.string.pressure),
           value = "${data.pressure.roundToInt()} hPa",
           icon = Icons.Rounded.Speed,
           modifier = Modifier
@@ -251,7 +264,7 @@ fun DashboardContent(data: EnvironmentalData) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         SmallDataCard(
-          title = "Indoor Temp",
+          title = stringResource(id = R.string.indoor_temp),
           value = "${"%.1f".format(data.indoorTemperature)}°C",
           icon = Icons.Rounded.Home,
           modifier = Modifier
@@ -260,7 +273,7 @@ fun DashboardContent(data: EnvironmentalData) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         SmallDataCard(
-          title = "Solar Rad",
+          title = stringResource(id = R.string.solar_rad),
           value = "${data.solarRadiation.roundToInt()} W/m²",
           icon = Icons.Rounded.WbSunny,
           modifier = Modifier
@@ -294,13 +307,13 @@ fun DashboardContent(data: EnvironmentalData) {
             ) {
               Icon(
                 imageVector = Icons.Rounded.WaterDrop,
-                contentDescription = "Rainfall History",
+                contentDescription = stringResource(id = R.string.rainfall_history),
                 tint = MaterialTheme.colorScheme.onSecondaryContainer
               )
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-              text = "Rainfall",
+              text = stringResource(id = R.string.rainfall),
               fontSize = 14.sp,
               fontWeight = FontWeight.Medium,
               color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -311,9 +324,9 @@ fun DashboardContent(data: EnvironmentalData) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
           ) {
-            ConsolidatedDataItem("Weekly", "${data.weeklyRainfall.roundToInt()} mm")
-            ConsolidatedDataItem("Monthly", "${data.monthlyRainfall.roundToInt()} mm")
-            ConsolidatedDataItem("Yearly", "${data.yearlyRainfall.roundToInt()} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.weekly), "${data.weeklyRainfall.roundToInt()} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.monthly), "${data.monthlyRainfall.roundToInt()} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.yearly), "${data.yearlyRainfall.roundToInt()} mm")
           }
         }
       }
@@ -345,21 +358,21 @@ fun ConsolidatedWindCard(data: EnvironmentalData) {
         ) {
           Icon(
             imageVector = Icons.Rounded.Air,
-            contentDescription = "Wind Conditions",
+            contentDescription = stringResource(id = R.string.wind_conditions),
             tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(20.dp)
           )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-          text = "Wind Conditions",
+          text = stringResource(id = R.string.wind_conditions),
           fontSize = 16.sp,
           fontWeight = FontWeight.Medium,
           color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.weight(1f))
         Text(
-          text = data.windDirection,
+          text = getWindDirectionString(data.windDirection),
           fontSize = 14.sp,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.primary
@@ -370,12 +383,27 @@ fun ConsolidatedWindCard(data: EnvironmentalData) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
       ) {
-        ConsolidatedDataItem("Speed", "${data.windSpeed.roundToInt()} km/h")
-        ConsolidatedDataItem("Gust", "${data.windGust.roundToInt()} km/h")
-        ConsolidatedDataItem("Max Gust", "${data.maxDailyGust.roundToInt()} km/h")
+        ConsolidatedDataItem(stringResource(id = R.string.speed), "${data.windSpeed.roundToInt()} km/h")
+        ConsolidatedDataItem(stringResource(id = R.string.gust), "${data.windGust.roundToInt()} km/h")
+        ConsolidatedDataItem(stringResource(id = R.string.max_gust), "${data.maxDailyGust.roundToInt()} km/h")
       }
     }
   }
+}
+
+@Composable
+fun getWindDirectionString(direction: String): String {
+    return when (direction) {
+        "N" -> stringResource(id = R.string.wind_n)
+        "NE" -> stringResource(id = R.string.wind_ne)
+        "E" -> stringResource(id = R.string.wind_e)
+        "SE" -> stringResource(id = R.string.wind_se)
+        "S" -> stringResource(id = R.string.wind_s)
+        "SW" -> stringResource(id = R.string.wind_sw)
+        "W" -> stringResource(id = R.string.wind_w)
+        "NW" -> stringResource(id = R.string.wind_nw)
+        else -> direction
+    }
 }
 
 @Composable
@@ -442,7 +470,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
         WeatherCondition.SUNNY -> {
           Icon(
             imageVector = Icons.Rounded.WbSunny,
-            contentDescription = "Sunny",
+            contentDescription = stringResource(id = R.string.sunny),
             modifier = Modifier.size(160.dp),
             tint = MaterialTheme.colorScheme.secondary
           )
@@ -451,7 +479,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
         WeatherCondition.CLOUDY -> {
           Icon(
             imageVector = Icons.Rounded.Cloud,
-            contentDescription = "Cloudy",
+            contentDescription = stringResource(id = R.string.cloudy),
             modifier = Modifier.size(160.dp),
             tint = MaterialTheme.colorScheme.primary
           )
@@ -468,7 +496,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
           )
           Icon(
             imageVector = Icons.Rounded.Cloud,
-            contentDescription = "Partly Cloudy",
+            contentDescription = stringResource(id = R.string.partly_cloudy),
             modifier = Modifier
                 .size(160.dp)
                 .offset(y = 10.dp),
@@ -479,7 +507,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
         WeatherCondition.RAINY -> {
           Icon(
             imageVector = Icons.Rounded.Cloud,
-            contentDescription = "Rainy",
+            contentDescription = stringResource(id = R.string.rainy),
             modifier = Modifier
                 .size(160.dp)
                 .offset(y = (-20).dp),
@@ -513,7 +541,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
           )
           Icon(
             imageVector = Icons.Rounded.Cloud,
-            contentDescription = "Sun Showers",
+            contentDescription = stringResource(id = R.string.sun_showers),
             modifier = Modifier
                 .size(160.dp)
                 .offset(y = (-20).dp),
@@ -539,7 +567,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
         WeatherCondition.SNOWY -> {
           Icon(
             imageVector = Icons.Rounded.AcUnit,
-            contentDescription = "Snowy",
+            contentDescription = stringResource(id = R.string.snowy),
             modifier = Modifier.size(140.dp),
             tint = MaterialTheme.colorScheme.primaryContainer
           )
@@ -548,7 +576,7 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
         WeatherCondition.NIGHT -> {
           Icon(
             imageVector = Icons.Rounded.ModeNight,
-            contentDescription = "Night",
+            contentDescription = stringResource(id = R.string.night),
             modifier = Modifier.size(140.dp),
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
           )
@@ -592,20 +620,20 @@ fun BottomNavigationBar() {
       ) {
         Icon(
           imageVector = Icons.Rounded.Home,
-          contentDescription = "Home",
+          contentDescription = stringResource(id = R.string.home),
           tint = MaterialTheme.colorScheme.onPrimaryContainer
         )
       }
 
       Icon(
         imageVector = Icons.Rounded.BarChart,
-        contentDescription = "Stats",
+        contentDescription = stringResource(id = R.string.stats),
         tint = MaterialTheme.colorScheme.onSurfaceVariant
       )
 
       Icon(
         imageVector = Icons.Rounded.Settings,
-        contentDescription = "Settings",
+        contentDescription = stringResource(id = R.string.settings),
         tint = MaterialTheme.colorScheme.onSurfaceVariant
       )
     }
