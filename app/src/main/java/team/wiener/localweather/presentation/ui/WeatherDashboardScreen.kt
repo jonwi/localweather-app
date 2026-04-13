@@ -17,7 +17,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -102,7 +104,9 @@ fun DashboardContent(data: EnvironmentalData) {
 
     // Data Cards Grid
     Row(
-      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(IntrinsicSize.Max),
       horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
       // Large UV Index Card (Replaced Indoor Temp)
@@ -463,7 +467,7 @@ fun SmallDataCard(
       }
       Spacer(modifier = Modifier.width(12.dp))
       Column {
-        Text(title, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+        Text(title, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), style = TextStyle(hyphens = Hyphens.Auto))
         Text(value, fontSize = 16.sp, fontWeight = FontWeight.Medium)
       }
     }
@@ -655,7 +659,7 @@ fun BottomNavigationBar() {
   }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1200)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1200, locale = "de")
 @Composable
 fun WeatherDashboardFlatPreview() {
   val mockData = EnvironmentalData(
