@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,39 +29,53 @@ import team.wiener.localweather.presentation.viewmodel.WeatherUiState
 import java.util.Locale
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeatherDashboardScreen(
   viewModel: WeatherDashboardViewModel = viewModel(factory = WeatherDashboardViewModel.Factory)
 ) {
   val uiState by viewModel.uiState.collectAsState()
+  val isRefreshing by viewModel.isRefreshing.collectAsState()
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
     containerColor = MaterialTheme.colorScheme.background,
     bottomBar = { BottomNavigationBar() }
   ) { paddingValues ->
-    Column(
+    PullToRefreshBox(
+      isRefreshing = isRefreshing,
+      onRefresh = { viewModel.refresh() },
       modifier = Modifier
-          .fillMaxSize()
-          .padding(paddingValues)
+        .fillMaxSize()
+        .padding(paddingValues)
     ) {
-      when (val state = uiState) {
-        is WeatherUiState.Loading -> {
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+      Column(
+        modifier = Modifier.fillMaxSize()
+      ) {
+        when (val state = uiState) {
+          is WeatherUiState.Loading -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+              CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            }
           }
-        }
 
-        is WeatherUiState.Success -> {
-          DashboardContent(data = state.data)
-        }
+          is WeatherUiState.Success -> {
+            DashboardContent(data = state.data)
+          }
 
-        is WeatherUiState.Error -> {
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-              text = stringResource(id = R.string.error_message, state.message),
-              color = MaterialTheme.colorScheme.error
-            )
+          is WeatherUiState.Error -> {
+            Box(
+              modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+              contentAlignment = Alignment.Center
+            ) {
+              Text(
+                text = stringResource(id = R.string.error_message, state.message),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(24.dp)
+              )
+            }
           }
         }
       }
@@ -72,9 +87,9 @@ fun WeatherDashboardScreen(
 fun DashboardContent(data: EnvironmentalData) {
   Column(
     modifier = Modifier
-        .fillMaxSize()
-        .padding(horizontal = 24.dp)
-        .verticalScroll(rememberScrollState()),
+      .fillMaxSize()
+      .padding(horizontal = 24.dp)
+      .verticalScroll(rememberScrollState()),
     horizontalAlignment = Alignment.CenterHorizontally
   ) {
 
@@ -87,29 +102,29 @@ fun DashboardContent(data: EnvironmentalData) {
 
     // Data Cards Grid
     Row(
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
       horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
       // Large UV Index Card (Replaced Indoor Temp)
       Card(
         modifier = Modifier
-            .weight(1f)
-            .aspectRatio(0.85f),
+          .weight(1f)
+          .fillMaxHeight(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
       ) {
         Column(
           modifier = Modifier
-              .fillMaxSize()
-              .padding(20.dp),
+            .fillMaxSize()
+            .padding(20.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.Center
         ) {
           Box(
             modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+              .size(48.dp)
+              .clip(CircleShape)
+              .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
           ) {
             Icon(
@@ -149,29 +164,29 @@ fun DashboardContent(data: EnvironmentalData) {
       // Right side stacked cards
       Column(
         modifier = Modifier
-            .weight(1f)
-            .aspectRatio(0.85f),
+          .weight(1.3f)
+          .aspectRatio(0.85f),
         verticalArrangement = Arrangement.spacedBy(16.dp)
       ) {
         // Humidity Card
         Card(
           modifier = Modifier
-              .weight(1f)
-              .fillMaxWidth(),
+            .weight(1f)
+            .fillMaxWidth(),
           shape = RoundedCornerShape(24.dp),
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
           Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+              .fillMaxSize()
+              .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
           ) {
             Box(
               modifier = Modifier
-                  .size(40.dp)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.primaryContainer),
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
               contentAlignment = Alignment.Center
             ) {
               Icon(
@@ -195,22 +210,22 @@ fun DashboardContent(data: EnvironmentalData) {
         // Daily Rainfall Card
         Card(
           modifier = Modifier
-              .weight(1f)
-              .fillMaxWidth(),
+            .weight(1f)
+            .fillMaxWidth(),
           shape = RoundedCornerShape(24.dp),
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
           Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
+              .fillMaxSize()
+              .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
           ) {
             Box(
               modifier = Modifier
-                  .size(40.dp)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.primaryContainer),
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
               contentAlignment = Alignment.Center
             ) {
               Icon(
@@ -226,7 +241,7 @@ fun DashboardContent(data: EnvironmentalData) {
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
               )
-              Text("${data.dailyRainfall.roundToInt()}mm", fontSize = 20.sp, fontWeight = FontWeight.Medium)
+              Text("${"%.1f".format(data.dailyRainfall)}mm", fontSize = 20.sp, fontWeight = FontWeight.Medium)
             }
           }
         }
@@ -243,15 +258,15 @@ fun DashboardContent(data: EnvironmentalData) {
     // Vertical Rainfall and 3 Small Cards
     Row(
       modifier = Modifier
-          .fillMaxWidth()
-          .height(IntrinsicSize.Min),
+        .fillMaxWidth()
+        .height(IntrinsicSize.Min),
       horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
       // Left Column
       Column(
         modifier = Modifier
-            .weight(1.3f)
-            .fillMaxHeight(),
+          .weight(1.3f)
+          .fillMaxHeight(),
         verticalArrangement = Arrangement.SpaceBetween
       ) {
         SmallDataCard(
@@ -259,8 +274,8 @@ fun DashboardContent(data: EnvironmentalData) {
           value = "${data.pressure.roundToInt()} hPa",
           icon = Icons.Rounded.Speed,
           modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f)
+            .fillMaxWidth()
+            .weight(1f)
         )
         Spacer(modifier = Modifier.height(16.dp))
         SmallDataCard(
@@ -268,8 +283,8 @@ fun DashboardContent(data: EnvironmentalData) {
           value = "${"%.1f".format(data.indoorTemperature)}°C",
           icon = Icons.Rounded.Home,
           modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f)
+            .fillMaxWidth()
+            .weight(1f)
         )
         Spacer(modifier = Modifier.height(16.dp))
         SmallDataCard(
@@ -277,32 +292,32 @@ fun DashboardContent(data: EnvironmentalData) {
           value = "${data.solarRadiation.roundToInt()} W/m²",
           icon = Icons.Rounded.WbSunny,
           modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f)
+            .fillMaxWidth()
+            .weight(1f)
         )
       }
 
       // Right Card (Vertical Rainfall)
       Card(
         modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight(),
+          .weight(1f)
+          .fillMaxHeight(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
       ) {
         Column(
           modifier = Modifier
-              .fillMaxSize()
-              .padding(vertical = 24.dp, horizontal = 12.dp),
+            .fillMaxSize()
+            .padding(vertical = 16.dp, horizontal = 16.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.SpaceBetween
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
               modifier = Modifier
-                  .size(48.dp)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.secondaryContainer),
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
               contentAlignment = Alignment.Center
             ) {
               Icon(
@@ -324,9 +339,9 @@ fun DashboardContent(data: EnvironmentalData) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
           ) {
-            ConsolidatedDataItem(stringResource(id = R.string.weekly), "${data.weeklyRainfall.roundToInt()} mm")
-            ConsolidatedDataItem(stringResource(id = R.string.monthly), "${data.monthlyRainfall.roundToInt()} mm")
-            ConsolidatedDataItem(stringResource(id = R.string.yearly), "${data.yearlyRainfall.roundToInt()} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.weekly), "${"%.1f".format(data.weeklyRainfall)} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.monthly), "${"%.1f".format(data.monthlyRainfall)} mm")
+            ConsolidatedDataItem(stringResource(id = R.string.yearly), "${"%.1f".format(data.yearlyRainfall)} mm")
           }
         }
       }
@@ -345,15 +360,15 @@ fun ConsolidatedWindCard(data: EnvironmentalData) {
   ) {
     Column(
       modifier = Modifier
-          .fillMaxWidth()
-          .padding(20.dp)
+        .fillMaxWidth()
+        .padding(20.dp)
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
           modifier = Modifier
-              .size(40.dp)
-              .clip(CircleShape)
-              .background(MaterialTheme.colorScheme.primaryContainer),
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
           contentAlignment = Alignment.Center
         ) {
           Icon(
@@ -393,17 +408,17 @@ fun ConsolidatedWindCard(data: EnvironmentalData) {
 
 @Composable
 fun getWindDirectionString(direction: String): String {
-    return when (direction) {
-        "N" -> stringResource(id = R.string.wind_n)
-        "NE" -> stringResource(id = R.string.wind_ne)
-        "E" -> stringResource(id = R.string.wind_e)
-        "SE" -> stringResource(id = R.string.wind_se)
-        "S" -> stringResource(id = R.string.wind_s)
-        "SW" -> stringResource(id = R.string.wind_sw)
-        "W" -> stringResource(id = R.string.wind_w)
-        "NW" -> stringResource(id = R.string.wind_nw)
-        else -> direction
-    }
+  return when (direction) {
+    "N" -> stringResource(id = R.string.wind_n)
+    "NE" -> stringResource(id = R.string.wind_ne)
+    "E" -> stringResource(id = R.string.wind_e)
+    "SE" -> stringResource(id = R.string.wind_se)
+    "S" -> stringResource(id = R.string.wind_s)
+    "SW" -> stringResource(id = R.string.wind_sw)
+    "W" -> stringResource(id = R.string.wind_w)
+    "NW" -> stringResource(id = R.string.wind_nw)
+    else -> direction
+  }
 }
 
 @Composable
@@ -429,15 +444,15 @@ fun SmallDataCard(
   ) {
     Row(
       modifier = Modifier
-          .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 16.dp),
+        .fillMaxSize()
+        .padding(horizontal = 16.dp, vertical = 16.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
       Box(
         modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+          .size(40.dp)
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center
       ) {
         Icon(
@@ -490,16 +505,16 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
             imageVector = Icons.Rounded.WbSunny,
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
-                .offset(x = (-30).dp, y = (-30).dp),
+              .size(120.dp)
+              .offset(x = (-30).dp, y = (-30).dp),
             tint = MaterialTheme.colorScheme.secondary
           )
           Icon(
             imageVector = Icons.Rounded.Cloud,
             contentDescription = stringResource(id = R.string.partly_cloudy),
             modifier = Modifier
-                .size(160.dp)
-                .offset(y = 10.dp),
+              .size(160.dp)
+              .offset(y = 10.dp),
             tint = MaterialTheme.colorScheme.primary
           )
         }
@@ -509,8 +524,8 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
             imageVector = Icons.Rounded.Cloud,
             contentDescription = stringResource(id = R.string.rainy),
             modifier = Modifier
-                .size(160.dp)
-                .offset(y = (-20).dp),
+              .size(160.dp)
+              .offset(y = (-20).dp),
             tint = MaterialTheme.colorScheme.primary
           )
           Row(
@@ -520,11 +535,11 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
             repeat(3) {
               Box(
                 modifier = Modifier
-                    .width(6.dp)
-                    .height(24.dp)
-                    .rotate(20f)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                  .width(6.dp)
+                  .height(24.dp)
+                  .rotate(20f)
+                  .clip(RoundedCornerShape(3.dp))
+                  .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
               )
             }
           }
@@ -535,16 +550,16 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
             imageVector = Icons.Rounded.WbSunny,
             contentDescription = null,
             modifier = Modifier
-                .size(120.dp)
-                .offset(x = (-30).dp, y = (-40).dp),
+              .size(120.dp)
+              .offset(x = (-30).dp, y = (-40).dp),
             tint = MaterialTheme.colorScheme.secondary
           )
           Icon(
             imageVector = Icons.Rounded.Cloud,
             contentDescription = stringResource(id = R.string.sun_showers),
             modifier = Modifier
-                .size(160.dp)
-                .offset(y = (-20).dp),
+              .size(160.dp)
+              .offset(y = (-20).dp),
             tint = MaterialTheme.colorScheme.primary
           )
           Row(
@@ -554,11 +569,11 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
             repeat(3) {
               Box(
                 modifier = Modifier
-                    .width(6.dp)
-                    .height(24.dp)
-                    .rotate(20f)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                  .width(6.dp)
+                  .height(24.dp)
+                  .rotate(20f)
+                  .clip(RoundedCornerShape(3.dp))
+                  .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
               )
             }
           }
@@ -599,24 +614,24 @@ fun WeatherIllustration(condition: WeatherCondition, temperature: Double) {
 fun BottomNavigationBar() {
   Surface(
     modifier = Modifier
-        .fillMaxWidth()
-        .padding(horizontal = 24.dp, vertical = 16.dp),
+      .fillMaxWidth()
+      .padding(horizontal = 24.dp, vertical = 16.dp),
     shape = RoundedCornerShape(32.dp),
     color = MaterialTheme.colorScheme.surface,
     shadowElevation = 0.dp
   ) {
     Row(
       modifier = Modifier
-          .fillMaxWidth()
-          .padding(vertical = 12.dp, horizontal = 24.dp),
+        .fillMaxWidth()
+        .padding(vertical = 12.dp, horizontal = 24.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically
     ) {
       Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = 20.dp, vertical = 8.dp)
+          .clip(RoundedCornerShape(16.dp))
+          .background(MaterialTheme.colorScheme.primaryContainer)
+          .padding(horizontal = 20.dp, vertical = 8.dp)
       ) {
         Icon(
           imageVector = Icons.Rounded.Home,
@@ -640,7 +655,7 @@ fun BottomNavigationBar() {
   }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, device = "id:pixel_7_pro")
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, heightDp = 1200)
 @Composable
 fun WeatherDashboardFlatPreview() {
   val mockData = EnvironmentalData(

@@ -31,11 +31,29 @@ class WeatherDashboardViewModel(
     private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     init {
         loadData()
     }
 
+    fun refresh() {
+        _isRefreshing.value = true
+        repository.getEnvironmentalData()
+            .onEach { data ->
+                _uiState.value = WeatherUiState.Success(data)
+                _isRefreshing.value = false
+            }
+            .catch { e ->
+                _uiState.value = WeatherUiState.Error(e.message ?: application.getString(R.string.unknown_error))
+                _isRefreshing.value = false
+            }
+            .launchIn(viewModelScope)
+    }
+
     private fun loadData() {
+        _uiState.value = WeatherUiState.Loading
         repository.getEnvironmentalData()
             .onEach { data ->
                 _uiState.value = WeatherUiState.Success(data)
